@@ -6,6 +6,9 @@ paths:
   data: data
   results: results
   reports: reports
+timeliness:
+  prefixes: [0.1, 0.25, 0.5, 1.0]
+  events: null
 splits:
   seeds:
   - 0

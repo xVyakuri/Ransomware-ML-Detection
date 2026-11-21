@@ -1,7 +1,7 @@
 # One-command reproducibility. Run make help to see targets.
 # Uses a plain Python venv and pip; uv is not required.
 .DEFAULT_GOAL := help
-.PHONY: help setup reproduce test lint clean data snapshot verify labels parse features splits holdout quality spot-check train evaluate experiments report
+.PHONY: help setup reproduce test lint clean data snapshot verify labels parse features splits holdout quality spot-check train evaluate experiments report prefixes exp-generalization exp-ablation exp-class-weight exp-timeliness exp-variability
 
 VENV := .venv
 PY := $(VENV)/bin/python
@@ -17,6 +17,8 @@ help:
 	@echo "make test       - run automated tests"
 	@echo "make lint       - byte-compile src/ and tests/ (stdlib only)"
 	@echo "make clean      - remove generated results; preserve data and unrecognized files"
+	@echo "make exp-generalization | exp-ablation | exp-class-weight | exp-timeliness | exp-variability"
+	@echo "                - run one stress test (train, evaluate, write results/tables/*.csv)"
 	@echo "Options: CONFIG=path/to/config.yaml OUTPUT_DIR=path/to/results"
 
 setup:
@@ -45,6 +47,8 @@ quality:
 	"$(PY)" -m src.quality_checks $(ARGS)
 spot-check:
 	"$(PY)" -m src.spot_check $(ARGS)
+prefixes:
+	"$(PY)" -m src.build_prefixes $(ARGS)
 
 reproduce:
 	"$(PY)" -m src.reproduce $(ARGS)
@@ -62,3 +66,14 @@ experiments:
 	"$(PY)" -m src.exp.run_all $(ARGS)
 report:
 	"$(PY)" -m src.make_report $(ARGS)
+
+exp-generalization:
+	"$(PY)" -m src.exp.exp_generalization $(ARGS)
+exp-ablation:
+	"$(PY)" -m src.exp.exp_ablation $(ARGS)
+exp-class-weight:
+	"$(PY)" -m src.exp.exp_class_weight $(ARGS)
+exp-timeliness:
+	"$(PY)" -m src.exp.exp_timeliness $(ARGS)
+exp-variability:
+	"$(PY)" -m src.exp.exp_variability $(ARGS)

@@ -71,7 +71,9 @@ def run():
     for row in metrics.itertuples():
         lines.append(f'| {row.run} | {row.cohort} | {row.recall:.4f} | {row.fpr:.4f} |')
     (tables / 'report.md').write_text('\n'.join(lines) + '\n')
+    from src.exp.summaries import run as experiment_tables
     from src.results_guide import run as guide
+    experiment_tables()
     guide()
 
 

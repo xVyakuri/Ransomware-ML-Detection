@@ -219,6 +219,7 @@ def load(
             f.category + ":" + f.operation + ":" + f.target,
         )
         f["kind"] = "presence"
+        f["col"] = keep
         feature_frames.append(f)
 
     if aggregates:
@@ -236,6 +237,7 @@ def load(
                     "target": cols,
                     "name": cols,
                     "kind": "aggregate",
+                    "col": -1,
                 }
             )
         )
@@ -258,7 +260,7 @@ def load(
         )
 
     features = pd.concat(feature_frames, ignore_index=True)[
-        ["name", "kind", "table", "category", "operation", "target"]
+        ["name", "kind", "table", "category", "operation", "target", "col"]
     ]
     return Bundle(
         seed=seed,

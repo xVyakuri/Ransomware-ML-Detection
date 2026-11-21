@@ -16,7 +16,7 @@ if '--config' in sys.argv:
 def load_config():
     cfg = yaml.safe_load(CONFIG_PATH.read_text())
     required = {'paths', 'splits', 'holdout', 'parser', 'audit', 'features',
-                'training', 'threshold', 'models', 'preprocessing', 'experiments', 'report', 'baseline', 'dataset'}
+                'training', 'threshold', 'models', 'preprocessing', 'experiments', 'timeliness', 'report', 'baseline', 'dataset'}
     if set(cfg) != required:
         raise ValueError('config sections must be: ' + ', '.join(sorted(required)))
     if abs(sum(cfg['splits']['fractions'].values()) - 1) > 1e-9:
@@ -37,6 +37,7 @@ def load_config():
         'features': {'min_df', 'sample_tokens', 'supervised_aggregates'}, 'training': {'seed', 'models'},
         'preprocessing': {'imputation', 'scale_aggregates'},
         'experiments': {'variability', 'ablation', 'sample_tokens', 'class_weight', 'ablation_model'},
+        'timeliness': {'prefixes', 'events'},
         'report': {'formats', 'reference_seed'}, 'baseline': {'feature'},
         'dataset': {'tables', 'dynamic_tables', 'table_prefix', 'known_extra_ids', 'mlran_commit', 'metadata_files'},
         'threshold': {'target_fpr'}, 'models': {'logreg', 'rf', 'kmeans'}}
@@ -71,6 +72,14 @@ def load_config():
             raise ValueError(f'{section} switches must be YAML booleans')
     if any(type(v) is not int for v in cfg['splits']['seeds']):
         raise ValueError('split seeds must be integers')
+    prefixes = cfg['timeliness']['prefixes']
+    if (not isinstance(prefixes, list) or not prefixes
+            or any(isinstance(p, bool) or not isinstance(p, (int, float)) or not 0 < p <= 1 for p in prefixes)
+            or prefixes != sorted(set(prefixes))):
+        raise ValueError('timeliness prefixes must be increasing fractions in (0, 1]')
+    events = cfg['timeliness']['events']
+    if events is not None and (not isinstance(events, str) or not events):
+        raise ValueError('timeliness.events must be null or a nonempty path string')
     for name in ('raw', 'data', 'results', 'reports'):
         if not isinstance(cfg['paths'][name], str) or not cfg['paths'][name]:
             raise ValueError(f'paths.{name} must be a nonempty path string')
@@ -107,5 +116,5 @@ def results_root():
 
 
 def computational_config(cfg):
-    """Report presentation must not invalidate computational artifacts."""
-    return {k: v for k, v in cfg.items() if k != 'report'}
+    """Report presentation and post-hoc analysis settings must not invalidate computational artifacts."""
+    return {k: v for k, v in cfg.items() if k not in ('report', 'timeliness')}
